@@ -6,251 +6,339 @@
   <title>For You My Sweetheart</title>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;1,600&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-core: #170207;
+      --bg-mid: #080103;
+      --bg-edge: #000000;
+      --rose-glow: rgba(255, 24, 68, 0.35);
+      --text-pink: #ffb3c6;
+      --text-rose: #ff3b6b;
+    }
+
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
     }
 
-    body {
-      min-height: 100vh;
-      background: radial-gradient(circle at center, #2b060d 0%, #120205 70%, #050001 100%);
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, var(--bg-core) 0%, var(--bg-mid) 58%, var(--bg-edge) 100%);
+      font-family: 'Playfair Display', serif;
+      color: #fff;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      font-family: 'Playfair Display', serif;
-      color: #f8e5e5;
     }
 
-    .glow {
+    /* Ambient CSS Aura */
+    .ambient-aura {
       position: absolute;
-      width: 340px;
-      height: 340px;
-      background: radial-gradient(circle, rgba(168, 18, 45, 0.35) 0%, rgba(74, 4, 16, 0) 70%);
+      width: min(72vw, 440px);
+      height: min(72vw, 440px);
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       border-radius: 50%;
+      background: radial-gradient(circle, var(--rose-glow) 0%, rgba(120, 0, 28, 0.14) 48%, rgba(0, 0, 0, 0) 74%);
+      filter: blur(18px);
       pointer-events: none;
-      animation: pulseGlow 4s ease-in-out infinite alternate;
+      z-index: 1;
+      animation: auraPulse 4.2s ease-in-out infinite alternate;
     }
 
-    @keyframes pulseGlow {
-      0% { transform: scale(0.95); opacity: 0.7; }
-      100% { transform: scale(1.15); opacity: 1; }
+    @keyframes auraPulse {
+      0% {
+        transform: translate(-50%, -50%) scale(0.92);
+        opacity: 0.72;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.12);
+        opacity: 1;
+      }
     }
 
-    .bouquet-wrapper {
+    /* Particle Rose Canvas */
+    #roseCanvas {
       position: relative;
-      width: 340px;
-      height: 400px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       z-index: 2;
-      animation: floatBouquet 5s ease-in-out infinite;
+      width: min(94vw, 520px);
+      height: min(74vh, 620px);
+      display: block;
+      filter: drop-shadow(0 0 28px rgba(255, 20, 60, 0.35));
     }
 
-    @keyframes floatBouquet {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
-    }
-
-    svg {
-      width: 100%;
-      height: 100%;
-      filter: drop-shadow(0 18px 25px rgba(0, 0, 0, 0.85));
-    }
-
+    /* Romantic Caption Layer */
     .message-box {
-      text-align: center;
-      margin-top: -15px;
+      position: relative;
       z-index: 3;
+      text-align: center;
+      margin-top: -28px;
       padding: 0 20px;
-      opacity: 0;
-      animation: fadeInText 2.5s ease forwards 0.8s;
+      pointer-events: none;
     }
 
     .message-box h1 {
       font-family: 'Great Vibes', cursive;
-      font-size: 3.1rem;
+      font-size: clamp(2.5rem, 7vw, 4.1rem);
       font-weight: 400;
-      color: #ffdde1;
-      text-shadow: 0 0 15px rgba(220, 20, 60, 0.8), 0 2px 4px rgba(0, 0, 0, 0.9);
+      line-height: 1.15;
       letter-spacing: 1px;
+      background: linear-gradient(90deg, #ff9ebb 0%, #ff3b6b 45%, #ffd6e0 55%, #ff2e63 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(255, 45, 95, 0.65));
+      animation: shimmerText 5s linear infinite, floatText 3.6s ease-in-out infinite alternate;
     }
 
     .message-box p {
-      font-size: 0.95rem;
-      font-style: italic;
-      color: #d4a5ab;
       margin-top: 6px;
-      letter-spacing: 1.5px;
+      font-size: clamp(0.8rem, 2.4vw, 1rem);
+      font-style: italic;
+      letter-spacing: 2px;
+      color: var(--text-pink);
+      opacity: 0.85;
+      text-shadow: 0 0 10px rgba(255, 60, 105, 0.45);
     }
 
-    @keyframes fadeInText {
-      from { opacity: 0; transform: translateY(15px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes shimmerText {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
     }
 
-    .petal {
-      position: absolute;
-      top: -30px;
-      background: linear-gradient(135deg, #800020, #3d000e);
-      border-radius: 150% 0 150% 0;
-      opacity: 0.8;
-      pointer-events: none;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-      animation: fall linear infinite;
-    }
-
-    @keyframes fall {
-      0% {
-        transform: translateY(-10vh) rotate(0deg) scale(0.8);
-        opacity: 0;
-      }
-      15% { opacity: 0.85; }
-      85% { opacity: 0.85; }
-      100% {
-        transform: translateY(110vh) rotate(360deg) scale(1.1);
-        opacity: 0;
-      }
+    @keyframes floatText {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-5px); }
     }
   </style>
 </head>
 <body>
+  <div class="scene">
+    <div class="ambient-aura"></div>
+    <canvas id="roseCanvas"></canvas>
 
-  <div class="glow"></div>
-
-  <div class="bouquet-wrapper">
-    <svg viewBox="0 0 400 460" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="wineRose" cx="40%" cy="35%" r="65%">
-          <stop offset="0%" stop-color="#b81d38" />
-          <stop offset="45%" stop-color="#7a091e" />
-          <stop offset="85%" stop-color="#42020e" />
-          <stop offset="100%" stop-color="#240006" />
-        </radialGradient>
-
-        <radialGradient id="maroonRose" cx="45%" cy="40%" r="60%">
-          <stop offset="0%" stop-color="#941127" />
-          <stop offset="50%" stop-color="#590413" />
-          <stop offset="90%" stop-color="#2e0109" />
-          <stop offset="100%" stop-color="#170004" />
-        </radialGradient>
-
-        <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#1d3b24" />
-          <stop offset="100%" stop-color="#0b1a0e" />
-        </linearGradient>
-
-        <linearGradient id="wrapPaper" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#29070d" />
-          <stop offset="50%" stop-color="#170306" />
-          <stop offset="100%" stop-color="#0d0103" />
-        </linearGradient>
-      </defs>
-
-      <polygon points="100,190 300,190 200,425" fill="url(#wrapPaper)" stroke="#4d121d" stroke-width="1.5"/>
-
-      <path d="M130,170 Q80,140 95,110 Q135,125 145,165 Z" fill="url(#leafGrad)" />
-      <path d="M270,170 Q320,140 305,110 Q265,125 255,165 Z" fill="url(#leafGrad)" />
-      <path d="M200,120 Q175,70 200,55 Q225,70 200,120 Z" fill="url(#leafGrad)" />
-      <path d="M115,215 Q65,205 75,175 Q115,185 130,210 Z" fill="url(#leafGrad)" />
-      <path d="M285,215 Q335,205 325,175 Q285,185 270,210 Z" fill="url(#leafGrad)" />
-
-      <g stroke="#142b19" stroke-width="4" stroke-linecap="round">
-        <line x1="150" y1="200" x2="205" y2="415" />
-        <line x1="250" y1="200" x2="195" y2="415" />
-        <line x1="200" y1="160" x2="200" y2="420" />
-        <line x1="170" y1="230" x2="202" y2="415" />
-        <line x1="230" y1="230" x2="198" y2="415" />
-      </g>
-
-      <g transform="translate(200, 125)">
-        <circle r="44" fill="url(#wineRose)" />
-        <path d="M-32,-12 C-42,-35 12,-46 32,-18 C46,6 22,38 -12,34 C-38,30 -42,2 -24,-18" fill="none" stroke="#260108" stroke-width="2.5"/>
-        <path d="M-20,-8 C-26,-24 8,-30 20,-12 C28,4 14,24 -8,22 C-24,18 -26,2 -14,-12" fill="none" stroke="#c92a47" stroke-width="1.5" opacity="0.7"/>
-        <path d="M-9,-4 C-12,-12 4,-15 10,-6 C14,2 7,12 -4,10 C-11,9 -12,1 -6,-6" fill="none" stroke="#1a0004" stroke-width="2"/>
-      </g>
-
-      <g transform="translate(142, 155)">
-        <circle r="42" fill="url(#maroonRose)" />
-        <path d="M-30,-10 C-38,-32 10,-42 30,-15 C42,6 20,35 -10,32 C-35,28 -38,2 -22,-15" fill="none" stroke="#1f0006" stroke-width="2.5"/>
-        <path d="M-18,-6 C-24,-22 8,-28 18,-10 C25,4 12,22 -6,20 C-22,16 -24,2 -12,-10" fill="none" stroke="#a61c35" stroke-width="1.5" opacity="0.6"/>
-        <path d="M-8,-3 C-10,-10 4,-13 9,-5 C12,2 6,10 -3,9" fill="none" stroke="#140003" stroke-width="2"/>
-      </g>
-
-      <g transform="translate(258, 155)">
-        <circle r="42" fill="url(#maroonRose)" />
-        <path d="M-30,-10 C-38,-32 10,-42 30,-15 C42,6 20,35 -10,32 C-35,28 -38,2 -22,-15" fill="none" stroke="#1f0006" stroke-width="2.5"/>
-        <path d="M-18,-6 C-24,-22 8,-28 18,-10 C25,4 12,22 -6,20 C-22,16 -24,2 -12,-10" fill="none" stroke="#a61c35" stroke-width="1.5" opacity="0.6"/>
-        <path d="M-8,-3 C-10,-10 4,-13 9,-5 C12,2 6,10 -3,9" fill="none" stroke="#140003" stroke-width="2"/>
-      </g>
-
-      <g transform="translate(200, 185)">
-        <circle r="46" fill="url(#wineRose)" />
-        <path d="M-34,-12 C-44,-36 12,-48 34,-18 C48,6 24,40 -12,36 C-40,32 -44,2 -25,-18" fill="none" stroke="#240007" stroke-width="2.5"/>
-        <path d="M-22,-8 C-28,-25 8,-32 22,-12 C30,4 15,25 -8,23 C-25,19 -28,2 -15,-12" fill="none" stroke="#d1324f" stroke-width="1.5" opacity="0.75"/>
-        <path d="M-10,-4 C-13,-13 4,-16 11,-6 C15,2 7,13 -4,11" fill="none" stroke="#170004" stroke-width="2"/>
-      </g>
-
-      <g transform="translate(148, 215)">
-        <circle r="39" fill="url(#wineRose)" />
-        <path d="M-28,-10 C-36,-30 10,-38 28,-14 C38,5 18,32 -10,29 C-32,25 -36,2 -20,-14" fill="none" stroke="#240007" stroke-width="2.2"/>
-        <path d="M-16,-6 C-22,-20 7,-25 16,-9 C23,3 11,20 -6,18" fill="none" stroke="#c92a47" stroke-width="1.4" opacity="0.65"/>
-      </g>
-
-      <g transform="translate(252, 215)">
-        <circle r="39" fill="url(#wineRose)" />
-        <path d="M-28,-10 C-36,-30 10,-38 28,-14 C38,5 18,32 -10,29 C-32,25 -36,2 -20,-14" fill="none" stroke="#240007" stroke-width="2.2"/>
-        <path d="M-16,-6 C-22,-20 7,-25 16,-9 C23,3 11,20 -6,18" fill="none" stroke="#c92a47" stroke-width="1.4" opacity="0.65"/>
-      </g>
-
-      <g transform="translate(200, 238)">
-        <circle r="38" fill="url(#maroonRose)" />
-        <path d="M-27,-9 C-35,-29 9,-37 27,-13 C37,5 17,31 -9,28 C-31,24 -35,2 -19,-13" fill="none" stroke="#1a0004" stroke-width="2.2"/>
-        <path d="M-15,-5 C-20,-19 6,-24 15,-8 C21,3 10,19 -5,17" fill="none" stroke="#9e1931" stroke-width="1.4" opacity="0.65"/>
-      </g>
-
-      <polygon points="118,245 200,285 200,425" fill="#1f0409" opacity="0.92" />
-      <polygon points="282,245 200,285 200,425" fill="#140205" opacity="0.95" />
-
-      <path d="M172,325 Q200,338 228,325 L224,337 Q200,348 176,337 Z" fill="#8a0d24" />
-      <path d="M200,335 Q175,320 168,342 Q185,346 200,335 Z" fill="#a6142f" />
-      <path d="M200,335 Q225,320 232,342 Q215,346 200,335 Z" fill="#a6142f" />
-      <path d="M198,337 L182,375 L190,372 L200,340 Z" fill="#73081c" />
-      <path d="M202,337 L218,375 L210,372 L200,340 Z" fill="#73081c" />
-    </svg>
-  </div>
-
-  <div class="message-box">
-    <h1>For you my sweetheart</h1>
-    <p>Every petal holds my love for you</p>
+    <div class="message-box">
+      <h1>For you my sweetheart</h1>
+      <p>Every sparkle holds my love for you</p>
+    </div>
   </div>
 
   <script>
-    const petalCount = 22;
-    const colors = [
-      'linear-gradient(135deg, #8a0c24, #3b020d)',
-      'linear-gradient(135deg, #630517, #240007)',
-      'linear-gradient(135deg, #a3142f, #4d0412)'
-    ];
+    const canvas = document.getElementById('roseCanvas');
+    const ctx = canvas.getContext('2d');
 
-    for (let i = 0; i < petalCount; i++) {
-      const petal = document.createElement('div');
-      petal.classList.add('petal');
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      const size = Math.random() * 14 + 10;
-      petal.style.width = `${size}px`;
-      petal.style.height = `${size * 0.75}px`;
-      petal.style.left = `${Math.random() * 100}vw`;
-      petal.style.background = colors[Math.floor(Math.random() * colors.length)];
-      petal.style.animationDuration = `${Math.random() * 6 + 6}s`;
-      petal.style.animationDelay = `${Math.random() * 6}s`;
-
-      document.body.appendChild(petal);
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(300, rect.width);
+      height = Math.max(360, rect.height);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-  </script>
 
+    window.addEventListener('resize', resize);
+    resize();
+
+    const particles = [];
+    const sparkles = [];
+
+    // 3D Particle Rose generator (parametric layered rose + glowing green stem/leaves)
+    function buildRoseParticles() {
+      particles.length = 0;
+
+      // Rose head petals (wine-red, crimson, maroon)
+      const totalRose = 1900;
+      for (let i = 0; i < totalRose; i++) {
+        const t = Math.random() * Math.PI * 2;
+        const layer = Math.random();
+        const petalWave = 0.72 + 0.28 * Math.cos(t * 5 + layer * 3.2);
+        const radius = (0.22 + 0.78 * Math.pow(layer, 0.72)) * petalWave * 118;
+
+        const x = Math.cos(t) * radius;
+        const z = Math.sin(t) * radius;
+        const cup = Math.pow(radius / 125, 1.55) * 58;
+        const y = -95 + cup + (Math.random() - 0.5) * 14 - (1 - layer) * 28;
+
+        const isHighlight = Math.random() > 0.78;
+        const hue = isHighlight ? 346 + Math.random() * 14 : 338 + Math.random() * 14;
+        const sat = isHighlight ? 98 : 88;
+        const light = isHighlight ? 64 + Math.random() * 18 : 28 + layer * 28;
+
+        particles.push({
+          type: 'rose',
+          x, y, z,
+          baseX: x, baseY: y, baseZ: z,
+          size: isHighlight ? 1.8 + Math.random() * 1.6 : 1.1 + Math.random() * 1.5,
+          color: `hsla(${hue}, ${sat}%, ${light}%, ${0.65 + Math.random() * 0.35})`,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Glowing green stem
+      const stemPoints = 220;
+      for (let i = 0; i < stemPoints; i++) {
+        const u = i / stemPoints;
+        const y = -18 + u * 210;
+        const curveX = Math.sin(u * Math.PI * 1.1) * 14 + (Math.random() - 0.5) * 6;
+        const z = (Math.random() - 0.5) * 6;
+
+        particles.push({
+          type: 'stem',
+          x: curveX, y, z,
+          baseX: curveX, baseY: y, baseZ: z,
+          size: 1.2 + Math.random() * 1.4,
+          color: `hsla(${132 + Math.random() * 18}, 95%, ${45 + Math.random() * 25}%, 0.9)`,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Curved tendril / thorn arc
+      for (let i = 0; i < 110; i++) {
+        const u = i / 110;
+        const angle = u * Math.PI * 1.15;
+        const x = 10 + Math.sin(angle) * 78;
+        const y = 115 - Math.sin(angle * 0.85) * 42 + (Math.random() - 0.5) * 3;
+        const z = Math.cos(angle) * 24;
+
+        particles.push({
+          type: 'stem',
+          x, y, z,
+          baseX: x, baseY: y, baseZ: z,
+          size: 1.1 + Math.random() * 1.2,
+          color: `hsla(138, 100%, ${55 + Math.random() * 25}%, 0.92)`,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Glowing green leaves
+      const leaves = [
+        { cx: -52, cy: 78, rx: 42, ry: 18, rot: -0.35, zOff: 12 },
+        { cx: 56, cy: 96, rx: 44, ry: 18, rot: 0.32, zOff: -10 }
+      ];
+
+      leaves.forEach((leaf) => {
+        for (let i = 0; i < 170; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const r = Math.sqrt(Math.random());
+          let lx = Math.cos(a) * leaf.rx * r;
+          let ly = Math.sin(a) * leaf.ry * r;
+
+          const cosR = Math.cos(leaf.rot);
+          const sinR = Math.sin(leaf.rot);
+          const x = leaf.cx + lx * cosR - ly * sinR;
+          const y = leaf.cy + lx * sinR + ly * cosR;
+          const z = leaf.zOff + (Math.random() - 0.5) * 14;
+
+          particles.push({
+            type: 'leaf',
+            x, y, z,
+            baseX: x, baseY: y, baseZ: z,
+            size: 1.1 + Math.random() * 1.4,
+            color: `hsla(${134 + Math.random() * 16}, 92%, ${38 + r * 28}%, 0.88)`,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      });
+
+      // Ambient floating sparkles
+      for (let i = 0; i < 140; i++) {
+        sparkles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 0.7 + Math.random() * 2.1,
+          vy: 0.25 + Math.random() * 0.7,
+          vx: (Math.random() - 0.5) * 0.45,
+          alpha: Math.random(),
+          twinkle: 0.015 + Math.random() * 0.03,
+          isRed: Math.random() > 0.35
+        });
+      }
+    }
+
+    buildRoseParticles();
+
+    let time = 0;
+
+    function render() {
+      time += 0.012;
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw background sparkles
+      for (const s of sparkles) {
+        s.y -= s.vy * 0.35;
+        s.x += s.vx + Math.sin(time * 2 + s.y * 0.02) * 0.2;
+        s.alpha += s.twinkle;
+        if (s.alpha > 1 || s.alpha < 0.15) s.twinkle *= -1;
+
+        if (s.y < -10) {
+          s.y = height + 10;
+          s.x = Math.random() * width;
+        }
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.isRed
+          ? `rgba(255, 92, 132, ${Math.max(0, s.alpha * 0.8)})`
+          : `rgba(255, 224, 232, ${Math.max(0, s.alpha * 0.75)})`;
+        ctx.fill();
+      }
+
+      const cx = width * 0.5;
+      const cy = height * 0.46;
+      const scale = Math.min(width / 360, height / 460);
+      const yaw = Math.sin(time * 0.65) * 0.48;
+      const cosY = Math.cos(yaw);
+      const sinY = Math.sin(yaw);
+
+      const projected = [];
+      for (const p of particles) {
+        const rx = p.baseX * cosY - p.baseZ * sinY;
+        const rz = p.baseX * sinY + p.baseZ * cosY;
+        const fov = 420;
+        const depth = fov / (fov + rz + 140);
+
+        const sx = cx + rx * scale * depth * 1.15;
+        const sy = cy + p.baseY * scale * depth * 1.15;
+        const twinkle = 0.75 + 0.25 * Math.sin(time * 3.4 + p.phase);
+
+        projected.push({
+          sx, sy, rz,
+          size: p.size * scale * depth * twinkle,
+          color: p.color,
+          type: p.type
+        });
+      }
+
+      projected.sort((a, b) => a.rz - b.rz);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const pt of projected) {
+        ctx.beginPath();
+        ctx.arc(pt.sx, pt.sy, Math.max(0.6, pt.size), 0, Math.PI * 2);
+        ctx.fillStyle = pt.color;
+        ctx.fill();
+      }
+      ctx.restore();
+
+      requestAnimationFrame(render);
+    }
+
+    render();
+  </script>
 </body>
 </html>
