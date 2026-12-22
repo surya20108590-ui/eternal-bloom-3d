@@ -7,12 +7,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;1,600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-core: #170207;
-      --bg-mid: #080103;
+      --bg-core: #1b0208;
+      --bg-mid: #090103;
       --bg-edge: #000000;
-      --rose-glow: rgba(255, 24, 68, 0.35);
-      --text-pink: #ffb3c6;
-      --text-rose: #ff3b6b;
+      --rose-glow: rgba(255, 24, 68, 0.36);
+      --text-pink: #ffc2d1;
     }
 
     * {
@@ -37,62 +36,53 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      padding: 24px 16px 34px;
     }
 
-    /* Ambient CSS Aura */
     .ambient-aura {
       position: absolute;
-      width: min(72vw, 440px);
-      height: min(72vw, 440px);
-      top: 44%;
+      width: min(76vw, 460px);
+      height: min(76vw, 460px);
+      top: 43%;
       left: 50%;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: radial-gradient(circle, var(--rose-glow) 0%, rgba(120, 0, 28, 0.14) 48%, rgba(0, 0, 0, 0) 74%);
-      filter: blur(18px);
+      background: radial-gradient(circle, var(--rose-glow) 0%, rgba(120, 0, 28, 0.14) 50%, rgba(0, 0, 0, 0) 75%);
+      filter: blur(20px);
       pointer-events: none;
       z-index: 1;
-      animation: auraPulse 4.2s ease-in-out infinite alternate;
+      animation: auraPulse 4s ease-in-out infinite alternate;
     }
 
     @keyframes auraPulse {
-      0% {
-        transform: translate(-50%, -50%) scale(0.92);
-        opacity: 0.72;
-      }
-      100% {
-        transform: translate(-50%, -50%) scale(1.12);
-        opacity: 1;
-      }
+      0% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.72; }
+      100% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
     }
 
-    /* Particle Rose Canvas */
     #roseCanvas {
       position: relative;
       z-index: 2;
       width: min(94vw, 520px);
-      height: min(74vh, 620px);
+      flex: 1 1 auto;
+      max-height: 74vh;
       display: block;
-      filter: drop-shadow(0 0 28px rgba(255, 20, 60, 0.35));
+      filter: drop-shadow(0 0 26px rgba(255, 20, 60, 0.35));
     }
 
-    /* Romantic Caption Layer */
     .message-box {
       position: relative;
       z-index: 3;
       text-align: center;
-      margin-top: -28px;
-      padding: 0 20px;
+      padding: 4px 16px 0;
       pointer-events: none;
     }
 
     .message-box h1 {
       font-family: 'Great Vibes', cursive;
-      font-size: clamp(2.5rem, 7vw, 4.1rem);
+      font-size: clamp(2.4rem, 7vw, 4rem);
       font-weight: 400;
       line-height: 1.15;
-      letter-spacing: 1px;
       background: linear-gradient(90deg, #ff9ebb 0%, #ff3b6b 45%, #ffd6e0 55%, #ff2e63 100%);
       background-size: 220% auto;
       -webkit-background-clip: text;
@@ -102,13 +92,12 @@
     }
 
     .message-box p {
-      margin-top: 6px;
+      margin-top: 4px;
       font-size: clamp(0.8rem, 2.4vw, 1rem);
       font-style: italic;
       letter-spacing: 2px;
       color: var(--text-pink);
-      opacity: 0.85;
-      text-shadow: 0 0 10px rgba(255, 60, 105, 0.45);
+      opacity: 0.88;
     }
 
     @keyframes shimmerText {
@@ -118,7 +107,7 @@
 
     @keyframes floatText {
       0% { transform: translateY(0px); }
-      100% { transform: translateY(-5px); }
+      100% { transform: translateY(-4px); }
     }
   </style>
 </head>
@@ -143,8 +132,8 @@
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
-      width = Math.max(300, rect.width);
-      height = Math.max(360, rect.height);
+      width = Math.max(280, rect.width);
+      height = Math.max(320, rect.height);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -156,112 +145,111 @@
     const particles = [];
     const sparkles = [];
 
-    // 3D Particle Rose generator (parametric layered rose + glowing green stem/leaves)
     function buildRoseParticles() {
       particles.length = 0;
 
-      // Rose head petals (wine-red, crimson, maroon)
-      const totalRose = 1900;
-      for (let i = 0; i < totalRose; i++) {
-        const t = Math.random() * Math.PI * 2;
-        const layer = Math.random();
-        const petalWave = 0.72 + 0.28 * Math.cos(t * 5 + layer * 3.2);
-        const radius = (0.22 + 0.78 * Math.pow(layer, 0.72)) * petalWave * 118;
+      // Full blooming 3D rose (5 concentric petal rings + dome center)
+      const rings = [
+        { count: 220, radius: 18,  yBase: -82, lift: 18, petals: 3, lightBase: 68 },
+        { count: 380, radius: 42,  yBase: -74, lift: 28, petals: 4, lightBase: 58 },
+        { count: 560, radius: 72,  yBase: -62, lift: 38, petals: 5, lightBase: 48 },
+        { count: 740, radius: 102, yBase: -46, lift: 44, petals: 6, lightBase: 39 },
+        { count: 620, radius: 124, yBase: -28, lift: 30, petals: 7, lightBase: 31 }
+      ];
 
-        const x = Math.cos(t) * radius;
-        const z = Math.sin(t) * radius;
-        const cup = Math.pow(radius / 125, 1.55) * 58;
-        const y = -95 + cup + (Math.random() - 0.5) * 14 - (1 - layer) * 28;
+      rings.forEach((ring, rIdx) => {
+        for (let i = 0; i < ring.count; i++) {
+          const u = i / ring.count;
+          const angle = u * Math.PI * 2 + rIdx * 0.7;
+          const petalWave = Math.cos(angle * ring.petals + rIdx * 0.5);
+          const r = ring.radius * (0.78 + 0.24 * petalWave) * (0.65 + 0.35 * Math.sqrt(Math.random()));
 
-        const isHighlight = Math.random() > 0.78;
-        const hue = isHighlight ? 346 + Math.random() * 14 : 338 + Math.random() * 14;
-        const sat = isHighlight ? 98 : 88;
-        const light = isHighlight ? 64 + Math.random() * 18 : 28 + layer * 28;
+          const x = Math.cos(angle) * r;
+          const z = Math.sin(angle) * r;
+          const rimLift = Math.max(0, petalWave) * ring.lift;
+          const cupDepth = (r / 130) * 42;
+          const y = ring.yBase + cupDepth - rimLift + (Math.random() - 0.5) * 9;
 
-        particles.push({
-          type: 'rose',
-          x, y, z,
-          baseX: x, baseY: y, baseZ: z,
-          size: isHighlight ? 1.8 + Math.random() * 1.6 : 1.1 + Math.random() * 1.5,
-          color: `hsla(${hue}, ${sat}%, ${light}%, ${0.65 + Math.random() * 0.35})`,
-          phase: Math.random() * Math.PI * 2
-        });
-      }
+          const isEdge = Math.abs(petalWave) > 0.78 || Math.random() > 0.84;
+          const hue = isEdge ? 348 + Math.random() * 12 : 338 + Math.random() * 12;
+          const light = isEdge
+            ? Math.min(82, ring.lightBase + 22)
+            : Math.max(20, ring.lightBase + (Math.random() - 0.5) * 14);
+
+          particles.push({
+            baseX: x, baseY: y, baseZ: z,
+            size: isEdge ? 1.7 + Math.random() * 1.4 : 1.15 + Math.random() * 1.35,
+            color: `hsla(${hue}, 94%, ${light}%, ${0.72 + Math.random() * 0.28})`,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      });
 
       // Glowing green stem
-      const stemPoints = 220;
-      for (let i = 0; i < stemPoints; i++) {
-        const u = i / stemPoints;
-        const y = -18 + u * 210;
-        const curveX = Math.sin(u * Math.PI * 1.1) * 14 + (Math.random() - 0.5) * 6;
+      for (let i = 0; i < 260; i++) {
+        const t = i / 260;
+        const y = -16 + t * 215;
+        const x = Math.sin(t * Math.PI * 1.15) * 12 + (Math.random() - 0.5) * 5;
         const z = (Math.random() - 0.5) * 6;
 
         particles.push({
-          type: 'stem',
-          x: curveX, y, z,
-          baseX: curveX, baseY: y, baseZ: z,
-          size: 1.2 + Math.random() * 1.4,
-          color: `hsla(${132 + Math.random() * 18}, 95%, ${45 + Math.random() * 25}%, 0.9)`,
+          baseX: x, baseY: y, baseZ: z,
+          size: 1.25 + Math.random() * 1.3,
+          color: `hsla(${134 + Math.random() * 16}, 96%, ${48 + Math.random() * 24}%, 0.92)`,
           phase: Math.random() * Math.PI * 2
         });
       }
 
-      // Curved tendril / thorn arc
-      for (let i = 0; i < 110; i++) {
-        const u = i / 110;
-        const angle = u * Math.PI * 1.15;
-        const x = 10 + Math.sin(angle) * 78;
-        const y = 115 - Math.sin(angle * 0.85) * 42 + (Math.random() - 0.5) * 3;
-        const z = Math.cos(angle) * 24;
+      // Curved tendril arc
+      for (let i = 0; i < 120; i++) {
+        const t = i / 120;
+        const a = t * Math.PI * 1.1;
+        const x = 8 + Math.sin(a) * 76;
+        const y = 122 - Math.sin(a * 0.85) * 40 + (Math.random() - 0.5) * 3;
+        const z = Math.cos(a) * 20;
 
         particles.push({
-          type: 'stem',
-          x, y, z,
           baseX: x, baseY: y, baseZ: z,
-          size: 1.1 + Math.random() * 1.2,
-          color: `hsla(138, 100%, ${55 + Math.random() * 25}%, 0.92)`,
+          size: 1.15 + Math.random() * 1.1,
+          color: `hsla(140, 100%, ${56 + Math.random() * 22}%, 0.92)`,
           phase: Math.random() * Math.PI * 2
         });
       }
 
       // Glowing green leaves
       const leaves = [
-        { cx: -52, cy: 78, rx: 42, ry: 18, rot: -0.35, zOff: 12 },
-        { cx: 56, cy: 96, rx: 44, ry: 18, rot: 0.32, zOff: -10 }
+        { cx: -52, cy: 86, rx: 44, ry: 17, rot: -0.34, zOff: 10 },
+        { cx: 56,  cy: 104, rx: 46, ry: 17, rot: 0.30,  zOff: -8 }
       ];
 
       leaves.forEach((leaf) => {
-        for (let i = 0; i < 170; i++) {
+        for (let i = 0; i < 190; i++) {
           const a = Math.random() * Math.PI * 2;
           const r = Math.sqrt(Math.random());
-          let lx = Math.cos(a) * leaf.rx * r;
-          let ly = Math.sin(a) * leaf.ry * r;
-
+          const lx = Math.cos(a) * leaf.rx * r;
+          const ly = Math.sin(a) * leaf.ry * r;
           const cosR = Math.cos(leaf.rot);
           const sinR = Math.sin(leaf.rot);
-          const x = leaf.cx + lx * cosR - ly * sinR;
-          const y = leaf.cy + lx * sinR + ly * cosR;
-          const z = leaf.zOff + (Math.random() - 0.5) * 14;
 
           particles.push({
-            type: 'leaf',
-            x, y, z,
-            baseX: x, baseY: y, baseZ: z,
-            size: 1.1 + Math.random() * 1.4,
-            color: `hsla(${134 + Math.random() * 16}, 92%, ${38 + r * 28}%, 0.88)`,
+            baseX: leaf.cx + lx * cosR - ly * sinR,
+            baseY: leaf.cy + lx * sinR + ly * cosR,
+            baseZ: leaf.zOff + (Math.random() - 0.5) * 12,
+            size: 1.15 + Math.random() * 1.3,
+            color: `hsla(${135 + Math.random() * 15}, 94%, ${40 + r * 26}%, 0.9)`,
             phase: Math.random() * Math.PI * 2
           });
         }
       });
 
-      // Ambient floating sparkles
-      for (let i = 0; i < 140; i++) {
+      // Ambient sparkles
+      for (let i = 0; i < 150; i++) {
         sparkles.push({
           x: Math.random() * width,
           y: Math.random() * height,
           r: 0.7 + Math.random() * 2.1,
-          vy: 0.25 + Math.random() * 0.7,
-          vx: (Math.random() - 0.5) * 0.45,
+          vy: 0.25 + Math.random() * 0.65,
+          vx: (Math.random() - 0.5) * 0.4,
           alpha: Math.random(),
           twinkle: 0.015 + Math.random() * 0.03,
           isRed: Math.random() > 0.35
@@ -277,7 +265,6 @@
       time += 0.012;
       ctx.clearRect(0, 0, width, height);
 
-      // Draw background sparkles
       for (const s of sparkles) {
         s.y -= s.vy * 0.35;
         s.x += s.vx + Math.sin(time * 2 + s.y * 0.02) * 0.2;
@@ -298,9 +285,9 @@
       }
 
       const cx = width * 0.5;
-      const cy = height * 0.46;
-      const scale = Math.min(width / 360, height / 460);
-      const yaw = Math.sin(time * 0.65) * 0.48;
+      const cy = height * 0.48;
+      const scale = Math.min(width / 350, height / 430);
+      const yaw = Math.sin(time * 0.65) * 0.38;
       const cosY = Math.cos(yaw);
       const sinY = Math.sin(yaw);
 
@@ -308,18 +295,17 @@
       for (const p of particles) {
         const rx = p.baseX * cosY - p.baseZ * sinY;
         const rz = p.baseX * sinY + p.baseZ * cosY;
-        const fov = 420;
-        const depth = fov / (fov + rz + 140);
+        const fov = 460;
+        const depth = fov / (fov + rz + 170);
 
         const sx = cx + rx * scale * depth * 1.15;
         const sy = cy + p.baseY * scale * depth * 1.15;
-        const twinkle = 0.75 + 0.25 * Math.sin(time * 3.4 + p.phase);
+        const twinkle = 0.78 + 0.22 * Math.sin(time * 3.4 + p.phase);
 
         projected.push({
           sx, sy, rz,
           size: p.size * scale * depth * twinkle,
-          color: p.color,
-          type: p.type
+          color: p.color
         });
       }
 
